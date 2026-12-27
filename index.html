@@ -381,7 +381,7 @@ label{display:block;font-size:13px;font-weight:700;color:var(--ink-2);margin-bot
         </div>
       </div>
     </div>
-    <p class="footer">Immanuel Church App · v1.7 · 2026-12-22</p>
+    <p class="footer">Immanuel Church App · v1.8 · 2026-12-27</p>
   </section>
 
   <nav class="tabbar" aria-label="Main">
@@ -461,6 +461,7 @@ const TEAM = [
 const SEED_PRAYERS = [];   /* 7 Oct deep check: the three made-up requests are gone — this is a real church's app; the list shows only requests saved on this phone */
 
 const $ = s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const H=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));   /* titles and names come from a feed: they are text, not markup */
 const fmt = d=>new Date(d+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
 const store = {get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let toastT; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),1800)}
@@ -487,8 +488,8 @@ function renderMessages(){
     <button class="item" data-open="${m.id}">
       <img class="thumb" src="${THUMBS[m.id]||"https://i.ytimg.com/vi/"+m.id+"/mqdefault.jpg"}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
       <div>
-        <div class="title">${m.series!=="Standalone"?m.series+": ":""}${m.title}</div>
-        <div class="meta">${m.who}${m.ref?" · "+m.ref:""} · ${fmt(m.date)}</div>
+        <div class="title">${m.series!=="Standalone"?H(m.series)+": ":""}${H(m.title)}</div>
+        <div class="meta">${H(m.who)}${m.ref?" · "+H(m.ref):""} · ${fmt(m.date)}</div>
         ${store.get("note:"+m.id,"")?`<span class="chip on">Notes saved</span>`:""}
       </div>
     </button>`).join("");
@@ -508,9 +509,9 @@ function openMessage(id){
       </a>
     </div>
     <div style="margin-top:16px">
-      ${m.series!=="Standalone"?`<span class="tag">${m.series}</span>`:""}
-      <h1 style="font-size:26px;margin-top:8px">${m.title}</h1>
-      <p class="muted" style="margin-top:4px">${m.who}${m.ref?" · "+m.ref:""} · ${fmt(m.date)}</p>
+      ${m.series!=="Standalone"?`<span class="tag">${H(m.series)}</span>`:""}
+      <h1 style="font-size:26px;margin-top:8px">${H(m.title)}</h1>
+      <p class="muted" style="margin-top:4px">${H(m.who)}${m.ref?" · "+H(m.ref):""} · ${fmt(m.date)}</p>
     </div>
     <div class="stack" style="margin-top:14px">
       <a class="btn btn-primary btn-block" href="${YT(id)}" target="_blank" rel="noopener">Watch message</a>
@@ -567,7 +568,7 @@ function eventItem(e){
   const dt=new Date(e.d+"T12:00:00");
   return `<a class="item" href="${e.url}" target="_blank" rel="noopener">
     <div class="datebox"><div class="m">${dt.toLocaleDateString(undefined,{month:"short"})}</div><div class="d">${dt.getDate()}</div></div>
-    <div><div class="title">${e.title}</div><div class="meta">${e.t}</div><div class="meta">${e.sub}</div>${e.reg?`<span class="chip on">Register</span>`:""}</div>
+    <div><div class="title">${H(e.title)}</div><div class="meta">${H(e.t)}</div><div class="meta">${H(e.sub)}</div>${e.reg?`<span class="chip on">Register</span>`:""}</div>
   </a>`;
 }
 function renderEvents(){
